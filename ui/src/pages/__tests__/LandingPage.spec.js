@@ -34,6 +34,27 @@ describe('LandingPage: Pricing', () => {
     })
 })
 
+describe('LandingPage: Book a demo', () => {
+    it('leads the hero with Book a demo, then Sign in and the docs', async () => {
+        const wrapper = await render()
+        const ctas = wrapper.findAll('.lp-ctas a')
+        expect(ctas.map((a) => a.text())).toEqual(['Book a demo', 'Sign in', 'Read the docs'])
+        expect(ctas[0].classes()).toContain('lp-btn--solid')
+        expect(ctas[1].attributes('href')).toBe('/login')
+        expect(ctas[2].attributes('href')).toBe('/docs')
+    })
+
+    it('opens an email to sales with the demo subject and prompts filled in', async () => {
+        const wrapper = await render()
+        const href = wrapper.find('.lp-ctas a').attributes('href')
+        const url = new URL(href)
+        expect(url.protocol).toBe('mailto:')
+        expect(url.pathname).toBe('sales@cansee.ai')
+        expect(url.searchParams.get('subject')).toBe('Cansee demo request')
+        expect(url.searchParams.get('body')).toBe('Company:\nWebsite:\nWhat would you like to see?\n')
+    })
+})
+
 describe('LandingPage: Blog', () => {
     it('links the blog from the Resources menu, the menu sheet and the footer', async () => {
         const wrapper = await render()
