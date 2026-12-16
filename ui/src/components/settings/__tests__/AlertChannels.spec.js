@@ -5,6 +5,10 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 const integrations = vi.hoisted(() => ({
+    list: vi.fn(),
+    save: vi.fn(),
+    linkCode: vi.fn(),
+    unlinkWorkspace: vi.fn(),
     disconnect: vi.fn(),
     smsList: vi.fn(),
     smsSubscribe: vi.fn(),
@@ -25,6 +29,8 @@ const CONSENT_NOTE =
 
 async function render(subscriptions = []) {
     client.get.mockResolvedValue({ data: { data: [] } })
+    // Saved Slack/Discord/Teams connections load through the API module.
+    integrations.list.mockResolvedValue({ data: { data: [] } })
     integrations.smsList.mockResolvedValue({ data: { available: true, subscriptions } })
     const router = createRouter({
         history: createMemoryHistory(),

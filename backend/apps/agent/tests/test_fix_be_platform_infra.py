@@ -267,7 +267,23 @@ def test_the_agent_asgi_module_runs_on_the_agent_settings_without_the_variable()
         "print(settings.SETTINGS_MODULE, settings.AGENT_PROCESS,"
         " settings.DATABASES['default']['CONN_MAX_AGE'])\n"
     )
-    assert _python(code) == ["config.settings.agent", "True", "0"]
+    # The agent settings build on prod.py, which refuses to load without a
+    # private DJANGO_SECRET_KEY; the agent container gets one from .env.prod.
+    secret = "agent-settings-test-only-secret-key-not-used-anywhere-else"
+    assert _python(code, DJANGO_SECRET_KEY=secret) == ["config.settings.agent", "True", "0"]
+
+
+def test_the_agent_settings_refuse_to_load_without_a_private_secret_key():
+    code = "from django.conf import settings\nprint(settings.SECRET_KEY)\n"
+    env = {k: v for k, v in os.environ.items() if k != "DJANGO_SETTINGS_MODULE"}
+    env["DJANGO_SETTINGS_MODULE"] = "config.settings.agent"
+    # Set but empty, not removed: base.py fills unset variables from a local
+    # .env, which would hide the check on a developer machine.
+    env["DJANGO_SECRET_KEY"] = ""
+    out = subprocess.run([sys.executable, "-c", code], cwd=settings.BASE_DIR, env=env,
+                         capture_output=True, text=True, timeout=180)
+    assert out.returncode != 0
+    assert "DJANGO_SECRET_KEY must be set to a private value in production." in out.stderr
 
 
 @pytest.mark.parametrize("value, expected", [(None, "True"), ("false", "False")])

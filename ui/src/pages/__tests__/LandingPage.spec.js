@@ -20,17 +20,19 @@ async function render() {
 }
 
 describe('LandingPage: Pricing', () => {
-    it('links Pricing beside Sign in, in the menu sheet and in the footer', async () => {
+    it('links Pricing and Book a demo beside Sign in, in the menu sheet and in the footer', async () => {
         const wrapper = await render()
         const actions = wrapper.findAll('.lp-actions a').map((a) => [a.text(), a.attributes('href')])
         expect(actions).toEqual([
             ['Pricing', '/pricing'],
+            ['Book a demo', '/demo'],
             ['Sign in', '/login'],
         ])
         const sheet = wrapper.findAll('.lp-sheet a').map((a) => a.text())
-        expect(sheet.slice(-2)).toEqual(['Pricing', 'Sign in'])
+        expect(sheet.slice(-3)).toEqual(['Pricing', 'Book a demo', 'Sign in'])
         const footer = wrapper.findAll('.lp-foot-links a').map((a) => [a.text(), a.attributes('href')])
         expect(footer[0]).toEqual(['Pricing', '/pricing'])
+        expect(footer[1]).toEqual(['Book a demo', '/demo'])
     })
 })
 
@@ -44,14 +46,9 @@ describe('LandingPage: Book a demo', () => {
         expect(ctas[2].attributes('href')).toBe('/docs')
     })
 
-    it('opens an email to sales with the demo subject and prompts filled in', async () => {
+    it('sends Book a demo to the demo page, like every other demo link', async () => {
         const wrapper = await render()
-        const href = wrapper.find('.lp-ctas a').attributes('href')
-        const url = new URL(href)
-        expect(url.protocol).toBe('mailto:')
-        expect(url.pathname).toBe('sales@cansee.ai')
-        expect(url.searchParams.get('subject')).toBe('Cansee demo request')
-        expect(url.searchParams.get('body')).toBe('Company:\nWebsite:\nWhat would you like to see?\n')
+        expect(wrapper.find('.lp-ctas a').attributes('href')).toBe('/demo')
     })
 })
 
@@ -63,6 +60,6 @@ describe('LandingPage: Blog', () => {
         const sheet = wrapper.findAll('.lp-sheet a').map((a) => [a.text(), a.attributes('href')])
         expect(sheet).toContainEqual(['Blog', '/blog'])
         const footer = wrapper.findAll('.lp-foot-links a').map((a) => [a.text(), a.attributes('href')])
-        expect(footer[1]).toEqual(['Blog', '/blog'])
+        expect(footer[2]).toEqual(['Blog', '/blog'])
     })
 })

@@ -20,23 +20,25 @@ async function render(page) {
 const squash = (text) => text.replace(/\s+/g, ' ').trim()
 
 describe('TermsPage: plans and text messages', () => {
-    it('describes the two monthly plans, billed by Polar', async () => {
+    it('points to the Pricing page for plans and prices, billed by Polar', async () => {
         const wrapper = await render(TermsPage)
         const plans = wrapper.find('#plans')
-        expect(plans.findAll('h3')[0].text()).toBe('4.1 Monthly plans')
-        expect(squash(plans.findAll('p')[0].text())).toContain(
-            'The 100 prompts plan is $80 a month and the 200 prompts plan is $140 a month, billed in advance by Polar. Each includes the tracked prompts its name says, the AI usage shown on the pricing page and daily checks.',
-        )
+        expect(plans.findAll('h3')[0].text()).toBe('4.1 Plans and Prices')
+        // Prices live on the Pricing page, so a price change needs no Terms edit.
+        expect(plans.findAll('p')[0].find('a').attributes('href')).toBe('/pricing')
+        expect(plans.text()).not.toMatch(/\$\d/)
         expect(wrapper.text()).not.toContain('Stripe')
-        expect(plans.text()).not.toMatch(/\$14\b|Individual Plan/)
-        expect(squash(plans.text())).toContain('All payments are processed securely by Polar.')
+        expect(plans.text()).not.toMatch(/Individual Plan/)
+        expect(squash(plans.text())).toContain('Payments are processed by our payment processor, Polar.')
+        expect(squash(plans.text())).toContain('with at least 30 days\' advance notice')
     })
 
-    it('replaces the free trial with the Free plan', async () => {
+    it('describes the Free plan and leaves any trial length to checkout', async () => {
         const wrapper = await render(TermsPage)
         const free = wrapper.find('#trial')
-        expect(free.find('h2').text()).toBe('5. Free plan')
-        expect(squash(free.find('p').text())).toBe('The Free plan stays free with its limits. The 100 and 200 prompt plans have no free trial.')
+        expect(free.find('h2').text()).toBe('5. Free plan & Trials')
+        expect(squash(free.find('p').text())).toContain('The Free plan is provided at no charge with the limits shown on the Pricing page.')
+        expect(squash(free.find('p').text())).toContain('its length is shown at checkout')
         expect(wrapper.text()).not.toMatch(/7-day free trial/i)
     })
 
