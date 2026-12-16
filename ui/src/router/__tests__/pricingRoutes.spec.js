@@ -46,14 +46,21 @@ afterEach(() => {
 })
 
 describe('/pricing', () => {
-    it('is the public pricing window', async () => {
+    it('is the pricing window, for customers only', async () => {
         const target = router.resolve('/pricing')
         expect(target.name).toBe('pricing')
-        expect(target.meta).toMatchObject({ public: true })
+        expect(target.meta).toMatchObject({ requiresAuth: true, public: true })
         expect(await loaded(target.matched.at(-1))).toBe('PricingPage')
     })
 
-    it('renders signed out', async () => {
+    it('goes through login and back when signed out', async () => {
+        await router.push('/pricing')
+        expect(router.currentRoute.value.name).toBe('login')
+        expect(router.currentRoute.value.query).toEqual({ redirect: '/pricing' })
+    })
+
+    it('opens for a signed-in account', async () => {
+        signIn()
         await router.push('/pricing')
         expect(router.currentRoute.value.name).toBe('pricing')
     })
